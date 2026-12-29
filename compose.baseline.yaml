@@ -1,0 +1,21 @@
+# Weak "before" system on port 8090. See baseline/README.md.
+name: studio-baseline
+services:
+  baseline-edge:
+    image: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
+    ports: ["127.0.0.1:8090:8080"]
+    volumes: ["./baseline/nginx.conf:/etc/nginx/conf.d/default.conf:ro", "./baseline/web:/usr/share/nginx/html:ro"]
+    networks: { default: { aliases: [edge] } }
+    depends_on: [baseline-app]
+  baseline-app:
+    build: { context: ., dockerfile: baseline/Dockerfile }
+    environment: { GENERATE_MIN_SECONDS: "${GENERATE_MIN_SECONDS:-30}", GENERATE_MAX_SECONDS: "${GENERATE_MAX_SECONDS:-90}" }
+    depends_on: { baseline-db: { condition: service_healthy } }
+    restart: unless-stopped
+  baseline-db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment: { POSTGRES_PASSWORD: baseline }
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck: { test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres], interval: 2s }
+networks:
+  default: { ipam: { config: [{ subnet: 172.30.90.0/24 }] } }
