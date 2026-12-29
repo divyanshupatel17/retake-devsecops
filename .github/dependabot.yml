@@ -1,0 +1,7 @@
+version: 2
+updates:
+  - { package-ecosystem: npm, directories: [/, /app, /web], schedule: { interval: weekly }, cooldown: { default-days: 7 }, groups: { all: { patterns: ["*"] } }, ignore: [{ dependency-name: "@types/node", update-types: ["version-update:semver-major"] }] }
+  # Major versions are updated by hand. Dependabot misreads the date in the firewall tag.
+  - { package-ecosystem: docker, directories: [/app, /edge], schedule: { interval: weekly }, groups: { all: { patterns: ["*"] } }, ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }, { dependency-name: owasp/modsecurity-crs }] }
+  - { package-ecosystem: docker-compose, directory: /, schedule: { interval: weekly }, groups: { all: { patterns: ["*"] } }, ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }, { dependency-name: nginx }] }
+  - { package-ecosystem: github-actions, directory: /, schedule: { interval: weekly }, cooldown: { default-days: 7 } }

@@ -1,0 +1,12 @@
+title = "Default rules plus our own"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "studio-secret-file"
+description = "Value written by scripts/setup.sh (48 hex characters)"
+regex = '''\b[0-9a-f]{48}\b'''
+
+[allowlist]
+description = "Local files that git ignores, and packages"
+paths = ['''(^|/)\.secrets/''', '''(^|/)node_modules/''', '''(^|/)reports/''', '''(^|/)dist/''']
