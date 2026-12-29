@@ -1,0 +1,56 @@
+# Each alert must fire on its problem and stay quiet otherwise.
+rule_files: [alerts.yml]
+evaluation_interval: 15s
+tests:
+  - name: a normal quiet day
+    interval: 15s
+    input_series:
+      - { series: 'canary_ok{check="page"}', values: "1x40" }
+      - { series: 'logins_total{result="ok"}', values: "0+1x40" }
+      - { series: 'signups_total', values: "0x40" }
+      - { series: 'jobs_created_total', values: "0+1x40" }
+      - { series: 'client_errors_total{kind="api_unreachable"}', values: "0x20 1x20" }
+      - { series: 'worker_heartbeat_seconds', values: "0+15x40" }
+      - { series: 'wallets_mismatched', values: "0x40" }
+      - { series: 'authz_denied_total{kind="object"}', values: "0x20 3x20" }
+      - { series: 'edge_request_seconds_count{status="200",route="page"}', values: "0+100x40" }
+      - { series: 'edge_request_seconds_count{status="500",route="page"}', values: "0+1x40" }
+    alert_rule_test:
+      - { eval_time: 9m, alertname: ReleasedPageBroken, exp_alerts: [] }
+      - { eval_time: 9m, alertname: BrowsersCannotReachApi, exp_alerts: [] }
+      - { eval_time: 9m, alertname: NobodyIsGenerating, exp_alerts: [] }
+      - { eval_time: 9m, alertname: ApiErrors, exp_alerts: [] }
+      - { eval_time: 9m, alertname: WorkersDown, exp_alerts: [] }
+      - { eval_time: 9m, alertname: CreditsDoNotAddUp, exp_alerts: [] }
+      - { eval_time: 9m, alertname: ObjectProbing, exp_alerts: [] }
+
+  - name: "the incident: people sign in, nobody generates"
+    interval: 15s
+    input_series:
+      - { series: 'logins_total{result="ok"}', values: "0+1x40" }
+      - { series: 'signups_total', values: "0+1x40" }
+      - { series: 'jobs_created_total', values: "50x40" }
+      - { series: 'canary_ok{check="bundle"}', values: "1x4 0x36" }
+    alert_rule_test:
+      - { eval_time: 5m, alertname: NobodyIsGenerating, exp_alerts: [{ exp_labels: { severity: page }, exp_annotations: { summary: "People sign in but nobody creates a video", runbook: "Open the site and click Generate yourself. Check the last release." } }] }
+      - { eval_time: 2m, alertname: ReleasedPageBroken, exp_alerts: [{ exp_labels: { severity: page, check: bundle }, exp_annotations: { summary: "Outside check failed: bundle", runbook: "Roll back now: scripts/rollback.sh. Then read the canary_failed log line." } }] }
+
+  - name: problems that are hard to cause by hand
+    interval: 15s
+    input_series:
+      - { series: 'worker_heartbeat_seconds', values: "0+15x8 120x40" }
+      - { series: 'wallets_mismatched', values: "0x8 1x40" }
+      - { series: 'admin_actions_total{action="refund"}', values: "0x8 0+2x40" }
+      - { series: 'dependency_findings{severity="CRITICAL"}', values: "0x8 1x40" }
+      - { series: 'jobs_oldest_queued_seconds', values: "0+15x40" }
+      - { series: 'rate_limited_total{limit="templatesPerUserDay"}', values: "0x8 1x40" }
+      - { series: 'edge_request_seconds_count{status="200",route="page"}', values: "0+10x40" }
+      - { series: 'edge_request_seconds_count{status="502",route="page"}', values: "0+3x40" }
+    alert_rule_test:
+      - { eval_time: 5m, alertname: WorkersDown, exp_alerts: [{ exp_labels: { severity: page }, exp_annotations: { summary: "No worker has reported for a minute", runbook: "docker compose ps worker, then its log. Waiting jobs are safe in Postgres." } }] }
+      - { eval_time: 5m, alertname: CreditsDoNotAddUp, exp_alerts: [{ exp_labels: { severity: page }, exp_annotations: { summary: "A wallet differs from its ledger", runbook: "Stop refunds. Compare the wallet with app.credit_ledger. The ledger is right." } }] }
+      - { eval_time: 5m, alertname: UnusualRefunds, exp_alerts: [{ exp_labels: { severity: page }, exp_annotations: { summary: "More than 5 refunds in 10 minutes", runbook: "Ask the admin in app.audit_log. Not them? End the session, change the password." } }] }
+      - { eval_time: 5m, alertname: CriticalDependency, exp_alerts: [{ exp_labels: { severity: ticket }, exp_annotations: { summary: "Fixable critical vulnerability in a running image", runbook: "Update, run scripts/scan.sh, deploy." } }] }
+      - { eval_time: 5m, alertname: LibraryBeingCopied, exp_alerts: [{ exp_labels: { severity: ticket }, exp_annotations: { summary: "An account read 400 templates in one day", runbook: "No customer browses that much. Look for more new accounts from the same ip or time. End their sessions." } }] }
+      - { eval_time: 5m, alertname: QueueTooSlow, exp_alerts: [{ exp_labels: { severity: ticket }, exp_annotations: { summary: "A video has waited over 3 minutes to start", runbook: "Add workers: docker compose up -d --scale worker=4 --no-recreate" } }] }
+      - { eval_time: 5m, alertname: ApiErrors, exp_alerts: [{ exp_labels: { severity: page }, exp_annotations: { summary: "More than 5% of requests fail", runbook: "Find the route on the dashboard, then trace one request id: scripts/trace.sh ID" } }] }

@@ -1,0 +1,13 @@
+# Alerts go to the ops log. Add slack_configs here to reach a phone.
+route:
+  receiver: ops
+  group_by: [alertname]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 1h
+receivers:
+  - name: ops
+    webhook_configs: [{ url: "http://ops:8081/", send_resolved: true }]
+inhibit_rules:  # one page per outage
+  - source_matchers: [alertname="ReleasedPageBroken"]
+    target_matchers: [alertname="NobodyIsGenerating"]

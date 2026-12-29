@@ -1,0 +1,84 @@
+# page: now. ticket: today.
+groups:
+  - name: users
+    rules:
+      # Three independent signals for the incident.
+      - alert: ReleasedPageBroken
+        expr: min by (check) (canary_ok) == 0
+        for: 30s
+        labels: { severity: page }
+        annotations:
+          summary: "Outside check failed: {{ $labels.check }}"
+          runbook: "Roll back now: scripts/rollback.sh. Then read the canary_failed log line."
+      - alert: BrowsersCannotReachApi
+        expr: sum(increase(client_errors_total{kind=~"api_unreachable|csp"}[2m])) > 2
+        labels: { severity: page }
+        annotations:
+          summary: "Browsers report that they cannot reach the API"
+          runbook: "A release in the last hour? Roll back. Otherwise check edge and api."
+      - alert: NobodyIsGenerating
+        expr: (sum(increase(logins_total{result="ok"}[4m])) + sum(increase(signups_total[4m]))) > 4 and sum(increase(jobs_created_total[4m])) < 1
+        for: 30s
+        labels: { severity: page }
+        annotations:
+          summary: "People sign in but nobody creates a video"
+          runbook: "Open the site and click Generate yourself. Check the last release."
+      - alert: ApiErrors
+        expr: sum(rate(edge_request_seconds_count{status=~"5.."}[2m])) / sum(rate(edge_request_seconds_count[2m])) > 0.05
+        for: 1m
+        labels: { severity: page }
+        annotations: { summary: "More than 5% of requests fail", runbook: "Find the route on the dashboard, then trace one request id: scripts/trace.sh ID" }
+  - name: jobs
+    rules:
+      - alert: JobsFailing
+        expr: sum(increase(job_attempts_total{result="failed"}[5m])) > 2 and sum(increase(job_attempts_total{result="failed"}[5m])) / sum(increase(job_attempts_total{result=~"failed|succeeded"}[5m])) > 0.2
+        labels: { severity: page }
+        annotations: { summary: "More than 20% of videos fail for good", runbook: "Credits are returned by the system. Check the model provider, then trace one job id." }
+      - alert: QueueTooSlow
+        expr: max(jobs_oldest_queued_seconds) > 180
+        for: 30s
+        labels: { severity: ticket }
+        annotations: { summary: "A video has waited over 3 minutes to start", runbook: "Add workers: docker compose up -d --scale worker=4 --no-recreate" }
+      - alert: WorkersDown
+        expr: absent(worker_heartbeat_seconds) or time() - max(worker_heartbeat_seconds) > 60
+        for: 15s
+        labels: { severity: page }
+        annotations: { summary: "No worker has reported for a minute", runbook: "docker compose ps worker, then its log. Waiting jobs are safe in Postgres." }
+      - alert: CreditsDoNotAddUp
+        expr: max(wallets_mismatched) > 0
+        labels: { severity: page }
+        annotations: { summary: "A wallet differs from its ledger", runbook: "Stop refunds. Compare the wallet with app.credit_ledger. The ledger is right." }
+  - name: security
+    rules:
+      - alert: ObjectProbing
+        expr: sum(increase(authz_denied_total{kind="object"}[5m])) > 10
+        labels: { severity: page }
+        annotations: { summary: "Someone is trying ids that are not theirs", runbook: "Find user_id in the object_denied log lines. Runbook: containment, step 2." }
+      - alert: AdminProbing
+        expr: sum(increase(authz_denied_total{kind="admin"}[5m])) > 2
+        labels: { severity: page }
+        annotations: { summary: "A normal account calls admin functions", runbook: "Find user_id in the admin_denied log lines. End its sessions." }
+      - alert: UnusualRefunds
+        expr: sum(increase(admin_actions_total{action="refund"}[10m])) > 5
+        labels: { severity: page }
+        annotations: { summary: "More than 5 refunds in 10 minutes", runbook: "Ask the admin in app.audit_log. Not them? End the session, change the password." }
+      - alert: BulkReading
+        expr: sum(increase(rate_limited_total{limit=~"browse.*|templates.*"}[2m])) + sum(increase(edge_request_seconds_count{route="/api/templates",status="429"}[2m])) > 30
+        labels: { severity: ticket }
+        annotations: { summary: "Something reads the template library too fast", runbook: "Limits are holding. Find the ip in the edge log. Block it at the edge if it goes on." }
+      - alert: LibraryBeingCopied
+        expr: sum(increase(rate_limited_total{limit="templatesPerUserDay"}[1h])) > 0
+        labels: { severity: ticket }
+        annotations: { summary: "An account read 400 templates in one day", runbook: "No customer browses that much. Look for more new accounts from the same ip or time. End their sessions." }
+      - alert: HoneypotHit
+        expr: sum(increase(honeypot_hits_total[5m])) > 0
+        labels: { severity: ticket }
+        annotations: { summary: "A crawler used an address no person can see", runbook: "It is blocked for 10 minutes. Look at what else that ip requested." }
+      - alert: PasswordGuessing
+        expr: sum(increase(logins_total{result="bad"}[5m])) > 20
+        labels: { severity: ticket }
+        annotations: { summary: "Many failed logins", runbook: "One ip or many? One email or many? Limits: 10 per email, 30 per ip in 15 minutes." }
+      - alert: CriticalDependency
+        expr: max(dependency_findings{severity="CRITICAL"}) > 0
+        labels: { severity: ticket }
+        annotations: { summary: "Fixable critical vulnerability in a running image", runbook: "Update, run scripts/scan.sh, deploy." }
