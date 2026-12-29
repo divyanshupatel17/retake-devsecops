@@ -1,0 +1,7 @@
+{
+  "name": "studio-tools",
+  "private": true,
+  "type": "module",
+  "description": "Browser tests and pictures. The app itself does not need this.",
+  "devDependencies": { "playwright": "1.66.1" }
+}
