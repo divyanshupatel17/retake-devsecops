@@ -1,0 +1,17 @@
+Planned test, 29 Dec 2026: both workers killed 4 seconds after the click, started again 20 seconds later
+with a plain "docker compose up -d worker".
+
+15:38:43 edge    request        method=POST path=/api/generate status=202 seconds=0.031 upstream_seconds=0.030 bytes=63 limit=PASSED
+15:38:43 api     job_created    
+15:38:43 api     request        method=POST route=/api/generate status=202 ms=24
+15:38:43 worker  job_started    attempt=1 waited_ms=38
+15:39:25 worker  job_started    attempt=2 waited_ms=41977
+15:40:42 worker  job_succeeded  attempt=2 ms=76595
+
+Ledger of this job:
+  kind   | amount 
+---------+--------
+ reserve |      5
+ charge  |      5
+(2 rows)
+

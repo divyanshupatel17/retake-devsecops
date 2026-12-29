@@ -1,0 +1,12 @@
+{
+ "at": "2026-12-29T16:01:09.502Z",
+ "CRITICAL": 0,
+ "HIGH": 0,
+ "without_fix": 0,
+ "medium_or_lower": 0,
+ "packages_checked": {
+  "app": 58,
+  "edge": 90
+ },
+ "blocking": []
+}

@@ -1,0 +1,28 @@
+{
+ "at": "2026-12-29T14:15:30.557Z",
+ "alert_seconds_after_release": {
+  "BrowsersCannotReachApi": 27,
+  "ReleasedPageBroken": 47,
+  "NobodyIsGenerating": 256
+ },
+ "clicks_that_failed": 16,
+ "person_saw": "We could not reach the studio. You were not charged.",
+ "rollback_seconds_with_smoke_test": 7,
+ "credits_before": [
+  100,
+  100,
+  100,
+  100,
+  100,
+  100
+ ],
+ "credits_after": [
+  100,
+  100,
+  100,
+  100,
+  100,
+  100
+ ],
+ "credits_lost": 0
+}

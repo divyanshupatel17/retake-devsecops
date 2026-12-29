@@ -1,0 +1,8 @@
+:root { --ink:#20201d; --soft:#5f5c55; --line:#cfcabd; --paper:#fbfaf6; --green:#1f5c4a; --blue:#27548a; --amber:#8a5a00; --red:#a3301f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.4 "Segoe UI", system-ui, sans-serif; }
+main { width: 1500px; padding: 44px 48px 40px; position: relative; }
+h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -.02em; }
+.lead { margin: 0 0 28px; color: var(--soft); font-size: 19px; max-width: 1150px; }
+svg text { font: 17px "Segoe UI", system-ui, sans-serif; fill: var(--ink); }
+svg .t { font-weight: 700; font-size: 20px; } svg .s { fill: var(--soft); font-size: 15.5px; } svg .z { font-weight: 700; font-size: 17px; }

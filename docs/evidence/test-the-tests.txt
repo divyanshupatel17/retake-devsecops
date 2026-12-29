@@ -1,0 +1,9 @@
+found login-without-password -> "a taken-over API cannot open a session for Alice without her password"
+found refund-without-admin -> "refund: admins only, one time only, written to the audit log"
+found wallet-not-locked -> "20 identical clicks at the same moment make one job and one hold"
+found late-worker-can-charge -> "a worker that froze and lost its lease cannot charge"
+found prompt-readable -> "API role: cannot read prompts, password hashes, sessions or the audit log"
+found two-workers-one-job -> "a job delivered to 10 workers at once runs in one of them"
+found everyone-sees-jobs -> "jobs: Alice sees her rows, Bob sees none of them, nobody signed in sees nothing"
+found table-without-rls -> "every table has row level security"
+All 8 broken versions were found

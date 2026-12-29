@@ -1,0 +1,55 @@
+{
+ "target": "after",
+ "at": "2026-12-29T14:10:05.785Z",
+ "seconds_each": 20,
+ "one_fast": {
+  "addresses": 1,
+  "templates": 72,
+  "of": 1202,
+  "with_prompt": 0,
+  "statuses": {
+   "200": 3,
+   "401": 37,
+   "429": 3678
+  }
+ },
+ "one_that_solves": {
+  "addresses": 1,
+  "templates": 72,
+  "of": 1202,
+  "with_prompt": 0,
+  "statuses": {
+   "200": 7,
+   "401": 113,
+   "429": 4083
+  }
+ },
+ "forty_addresses": {
+  "addresses": 40,
+  "templates": 72,
+  "of": 1202,
+  "with_prompt": 0,
+  "statuses": {
+   "200": 93,
+   "401": 1507,
+   "429": 149536
+  }
+ },
+ "hidden_link": {
+  "trap": 403,
+  "next_normal_request": 403
+ },
+ "password_guess_from_30_addresses": {
+  "401": 10,
+  "429": 20
+ },
+ "four_signed_in_accounts": {
+  "templates": 1202,
+  "of": 1202,
+  "with_prompt": 0,
+  "statuses": {
+   "200": 64,
+   "429": 4
+  }
+ }
+}

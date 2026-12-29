@@ -1,0 +1,16 @@
+Alerts that fired in the running system on 29 December 2026, from Prometheus itself (UTC)
+
+Attack and scraping tests (JobsFailing: the attack script makes a job fail on purpose)
+alert                   severity  from      to
+BulkReading             ticket    14:05:55  14:12:25
+HoneypotHit             ticket    14:06:10  14:14:05
+AdminProbing            page      14:07:30  14:10:35
+JobsFailing             page      14:09:00  14:13:50
+PasswordGuessing        ticket    14:09:05  14:13:55
+LibraryBeingCopied      ticket    14:10:05  14:14:05
+
+Incident replay, on a fresh system
+alert                   severity  from      to
+BrowsersCannotReachApi  page      14:16:00  14:20:20
+ReleasedPageBroken      page      14:16:20  14:20:15
+NobodyIsGenerating      page      14:19:50  14:20:10

@@ -1,0 +1,16 @@
+Unplanned test, 29 Dec 2026: the disk of the test laptop filled up at 13:33 UTC and Docker stopped
+hard, without a shutdown signal, while 50 paid videos were waiting or running. Docker was started again at 13:37.
+
+The same 50 jobs afterwards (nothing was done by hand):
+  status   | tries | videos 
+-----------+-------+--------
+ succeeded |     1 |     40
+ succeeded |     2 |     10
+(2 rows)
+
+Charges per job, and wallets that do not match the ledger:
+ charges | mismatched_wallets 
+---------+--------------------
+      50 |                  0
+(1 row)
+

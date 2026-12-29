@@ -1,0 +1,28 @@
+{
+ "run": "burst-4-pool-20-warm",
+ "at": "2026-12-29T14:01:25.268Z",
+ "people": 50,
+ "clicks": 150,
+ "setting": "25 videos at once in each of 2 workers",
+ "answers": {
+  "202": 150
+ },
+ "videos_received": 150,
+ "videos_not_received": 0,
+ "credits_paid_for_nothing": 0,
+ "status_checks_failed": 0,
+ "click_to_answer": {
+  "med": "0.091 s",
+  "p(95)": "0.171 s",
+  "max": "0.222 s",
+  "min": "0.018 s"
+ },
+ "click_to_video": {
+  "min": "3.2 s",
+  "med": "3.5 s",
+  "p(95)": "6.8 s",
+  "max": "6.9 s"
+ },
+ "all_requests": 517,
+ "test_seconds": 27
+}

@@ -1,0 +1,47 @@
+{
+ "target": "before",
+ "at": "2026-12-29T14:05:40.478Z",
+ "signed_out": {
+  "sees": "8 characters of text",
+  "responses_recorded": 8,
+  "cookies_script_can_read": "none",
+  "local_storage": 0,
+  "session_storage": 0,
+  "access": {
+   "another customer's job": "401",
+   "another customer's video": "200",
+   "admin list": "401",
+   "all templates at once": "200, 1202 rows",
+   "monitoring data": "404",
+   "source map": "404"
+  },
+  "extracted_protected_data": [
+   "template prompt",
+   "model key",
+   "internal address",
+   "price rules"
+  ]
+ },
+ "signed_in_as_bob": {
+  "sees": "8 characters of text",
+  "responses_recorded": 9,
+  "cookies_script_can_read": "session=...",
+  "local_storage": 0,
+  "session_storage": 0,
+  "access": {
+   "another customer's job": "200",
+   "another customer's video": "200",
+   "admin list": "200, 4 rows",
+   "all templates at once": "200, 1202 rows",
+   "monitoring data": "404",
+   "source map": "404"
+  },
+  "extracted_protected_data": [
+   "template prompt",
+   "model key",
+   "internal address",
+   "price rules",
+   "another customer"
+  ]
+ }
+}

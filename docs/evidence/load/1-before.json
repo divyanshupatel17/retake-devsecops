@@ -1,0 +1,28 @@
+{
+ "run": "1-before",
+ "at": "2026-12-29T13:19:53.809Z",
+ "people": 50,
+ "clicks": 50,
+ "setting": "one waiting request",
+ "answers": {
+  "200": 24,
+  "504": 26
+ },
+ "videos_received": 24,
+ "videos_not_received": 26,
+ "credits_paid_for_nothing": 78,
+ "click_to_answer": {
+  "p(95)": "60.0 s",
+  "max": "60.1 s",
+  "min": "30.4 s",
+  "med": "60.0 s"
+ },
+ "click_to_video": {
+  "p(95)": "58.7 s",
+  "max": "59.9 s",
+  "min": "30.4 s",
+  "med": "38.3 s"
+ },
+ "all_requests": 201,
+ "test_seconds": 63
+}

@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.row{display:grid;grid-template-columns:290px 1fr 560px;border:1.6px solid var(--ink);background:#fff}
+.row>div{padding:20px 24px}.row h2{font-size:22px;margin:0 0 4px}.row p{margin:0}.row .who{color:#fff}.row .who p{opacity:.92;font-size:16px}
+.row .mid{border-right:1.6px solid var(--line)} .soft{color:var(--soft)}
+.gate{display:grid;grid-template-columns:290px 1fr;align-items:center;margin:0;padding:15px 0 15px 24px}
+.gate b{color:var(--red);font-size:18px}.gate span{font-size:17px}
+.red{background:var(--red)}.amber{background:var(--amber)}.blue{background:var(--blue)}.green{background:var(--green)}
+.k{font-size:15px;color:var(--soft);font-weight:600;margin-bottom:4px!important}
+</style>
+<main><h1>Trust boundaries</h1>
+<p class="lead">Each line between two zones is a place where something is checked again. The last column says what an attacker has if everything above it has already failed.</p>
+<div class="row"><div class="who red"><h2>Browser</h2><p>Not trusted. It may belong to a person, a script or an AI agent.</p></div><div class="mid"><p class="k">What is here</p><p>Public page and code, public template texts, the person's own jobs.</p></div><div><p class="k">What an attacker has</p><p>Everything in this row. So nothing secret may be here.</p></div></div>
+<div class="gate"><b>Boundary 1: the edge</b><span>Known attack patterns, size, speed for each address, host name. It does not know who you are.</span></div>
+<div class="row"><div class="who amber"><h2>API</h2><p>Trusted to ask, not to decide on its own.</p></div><div class="mid"><p class="k">What is here</p><p>Sign-in, own-page check, input types, limits for each account, challenge key.</p></div><div><p class="k">If it is taken over</p><p>The data of people who use the site during the break-in, because their cookies pass through here, and all photo and video files, because it serves them. It cannot read a password hash or open a session without the password. No prompts, no free credits.</p></div></div>
+<div class="gate"><b>Boundary 2: the database</b><span>Two roles without ownership. Row level security reads the user from the session table, not from the API.</span></div>
+<div class="row"><div class="who green"><h2>Postgres</h2><p>Decides. Every credit change is a function in here.</p></div><div class="mid"><p class="k">What is here</p><p>Users, sessions (hashed), wallets, ledger, jobs, prompts, audit log.</p></div><div><p class="k">If it is taken over</p><p>Everything. No port, no internet, password in one file. Marker rows show later that data has leaked.</p></div></div>
+<div class="gate"><b>Boundary 3: the worker</b><span>Six functions, no tables. It gets one prompt for one job, for 30 seconds at a time.</span></div>
+<div class="row"><div class="who blue"><h2>Worker</h2><p>Trusted with one job.</p></div><div class="mid"><p class="k">What is here</p><p>The prompt of the current job, finished videos. In a real system also the key of the AI provider.</p></div><div><p class="k">If it is taken over</p><p>The prompts of open jobs, all video files, and it can end open jobs as paid or failed. No emails, passwords, sessions or admin functions.</p></div></div>
+</main>

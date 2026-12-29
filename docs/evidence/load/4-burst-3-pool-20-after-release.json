@@ -1,0 +1,28 @@
+{
+ "run": "burst-3-pool-20-after-release",
+ "at": "2026-12-29T14:00:54.822Z",
+ "people": 50,
+ "clicks": 150,
+ "setting": "25 videos at once in each of 2 workers",
+ "answers": {
+  "202": 150
+ },
+ "videos_received": 150,
+ "videos_not_received": 0,
+ "credits_paid_for_nothing": 0,
+ "status_checks_failed": 0,
+ "click_to_answer": {
+  "max": "0.259 s",
+  "min": "0.012 s",
+  "med": "0.075 s",
+  "p(95)": "0.234 s"
+ },
+ "click_to_video": {
+  "med": "3.4 s",
+  "p(95)": "6.6 s",
+  "max": "6.8 s",
+  "min": "3.2 s"
+ },
+ "all_requests": 516,
+ "test_seconds": 27
+}

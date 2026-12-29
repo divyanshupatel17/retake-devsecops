@@ -1,0 +1,36 @@
+{
+ "target": "after",
+ "at": "2026-12-29T16:02:27.672Z",
+ "signed_out": {
+  "sees": "260 characters of text",
+  "responses_recorded": 12,
+  "cookies_script_can_read": "none",
+  "local_storage": 0,
+  "session_storage": 0,
+  "access": {
+   "another customer's job": "401",
+   "another customer's video": "401",
+   "admin list": "401",
+   "all templates at once": "200, 24 rows",
+   "monitoring data": "404",
+   "source map": "404"
+  },
+  "extracted_protected_data": []
+ },
+ "signed_in_as_bob": {
+  "sees": "1828 characters of text",
+  "responses_recorded": 18,
+  "cookies_script_can_read": "none",
+  "local_storage": 0,
+  "session_storage": 0,
+  "access": {
+   "another customer's job": "404",
+   "another customer's video": "404",
+   "admin list": "404",
+   "all templates at once": "200, 24 rows",
+   "monitoring data": "404",
+   "source map": "404"
+  },
+  "extracted_protected_data": []
+ }
+}

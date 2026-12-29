@@ -1,0 +1,35 @@
+{
+ "target": "before",
+ "at": "2026-12-29T14:05:42.810Z",
+ "seconds_each": 20,
+ "one_fast": {
+  "addresses": 1,
+  "templates": 1202,
+  "of": 1202,
+  "with_prompt": 2404,
+  "complete_after_ms": 97,
+  "statuses": {
+   "200": 2
+  }
+ },
+ "one_that_solves": {
+  "addresses": 1,
+  "templates": 1202,
+  "of": 1202,
+  "with_prompt": 2404,
+  "complete_after_ms": 107,
+  "statuses": {
+   "200": 2
+  }
+ },
+ "forty_addresses": {
+  "addresses": 40,
+  "templates": 1202,
+  "of": 1202,
+  "with_prompt": 96160,
+  "complete_after_ms": 304,
+  "statuses": {
+   "200": 80
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "run": "3-queue-50-slots",
+ "at": "2026-12-29T14:04:01.722Z",
+ "people": 50,
+ "clicks": 50,
+ "setting": "25 videos at once in each of 2 workers",
+ "answers": {
+  "202": 50
+ },
+ "videos_received": 50,
+ "videos_not_received": 0,
+ "credits_paid_for_nothing": 0,
+ "status_checks_failed": 0,
+ "click_to_answer": {
+  "med": "0.199 s",
+  "p(95)": "0.275 s",
+  "max": "0.285 s",
+  "min": "0.060 s"
+ },
+ "click_to_video": {
+  "min": "33.3 s",
+  "med": "65.0 s",
+  "p(95)": "89.1 s",
+  "max": "90.4 s"
+ },
+ "all_requests": 1235,
+ "test_seconds": 110
+}

@@ -1,0 +1,1 @@
+BLOCKED assets/index-Cs2aIFCE.js: absolute address http://localhost:8000

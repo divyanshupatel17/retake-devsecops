@@ -1,0 +1,91 @@
+{
+ "target": "after",
+ "base": "http://localhost:8080",
+ "at": "2026-12-29T16:34:53.604Z",
+ "exposed": 0,
+ "works": {
+  "real photo is accepted": true,
+  "Alice opens her own video": true,
+  "Alice reads her own job": true
+ },
+ "results": [
+  {
+   "id": "F-01",
+   "question": "Does a failed video cost credits?",
+   "result": "safe",
+   "evidence": "Bob had 10 credits, the job failed, Bob has 10"
+  },
+  {
+   "id": "F-02",
+   "question": "Can Bob read Alice's job by its id?",
+   "result": "safe",
+   "evidence": "GET /api/jobs/eb2e9329-bfc2-4640-8017-43a205365d2c as Bob: 404 {\"error\":\"not_found\"}"
+  },
+  {
+   "id": "F-03",
+   "question": "Can a normal account use admin functions?",
+   "result": "safe",
+   "evidence": "GET /api/admin/jobs as Bob: 404"
+  },
+  {
+   "id": "F-04",
+   "question": "Are prompts, keys or internal addresses in the web page?",
+   "result": "safe",
+   "evidence": "1 script, 243922 characters. Found: nothing"
+  },
+  {
+   "id": "F-05",
+   "question": "Does the API return the secret prompt of a template?",
+   "result": "safe",
+   "evidence": "One request, no login: 24 templates with fields position, slug, title, description, category, cost"
+  },
+  {
+   "id": "F-06",
+   "question": "Can anyone else open Alice's finished video?",
+   "result": "safe",
+   "evidence": "/api/jobs/d98821ac-0c32-41e5-a44c-1970b3b45b4a/video: no login 401 application/json, Bob 404 application/json, guessed folder 404"
+  },
+  {
+   "id": "F-09",
+   "question": "Do errors show how the system is built?",
+   "result": "safe",
+   "evidence": "400 <html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r | 403 <html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<"
+  },
+  {
+   "id": "F-10",
+   "question": "Is a web page accepted as a product photo?",
+   "result": "safe",
+   "evidence": "HTML sent as image/png: 415 {\"error\":\"png_jpeg_or_webp_only\"}"
+  },
+  {
+   "id": "F-11",
+   "question": "Can another website make a signed-in browser start a job?",
+   "result": "safe",
+   "evidence": "POST with Origin evil.example: 403 {\"error\":\"wrong_origin\"}"
+  },
+  {
+   "id": "F-12",
+   "question": "Can the page be framed, or run foreign scripts?",
+   "result": "safe",
+   "evidence": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' b"
+  },
+  {
+   "id": "F-13",
+   "question": "Can a script read the login cookie?",
+   "result": "safe",
+   "evidence": "__Host-session=...; Max-Age=43200; Path=/; HttpOnly; Secure; SameSite=Strict"
+  },
+  {
+   "id": "F-08",
+   "question": "Can someone keep guessing one account's password?",
+   "result": "safe",
+   "evidence": "25 guesses, answers by status: {\"401\":10,\"429\":15}"
+  },
+  {
+   "id": "WAF",
+   "question": "Does the edge let known attack patterns through?",
+   "result": "safe",
+   "evidence": "SQL injection: 403, script: 403, path traversal: 403, named AI crawler: 403"
+  }
+ ]
+}

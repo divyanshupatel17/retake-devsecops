@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<main><h1>System architecture</h1>
+<p class="lead">One published port. A click gets a job id in milliseconds, and the slow work happens behind it.</p>
+<svg width="1404" height="760" viewBox="0 0 1404 760">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#20201d"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a5a00"/></marker>
+<style>.b{fill:#fff;stroke:#20201d;stroke-width:1.6}.n{fill:none;stroke:#cfcabd;stroke-width:1.6}.l{stroke:#20201d;stroke-width:1.8;fill:none;marker-end:url(#a)}.m{stroke:#8a5a00;stroke-width:1.6;stroke-dasharray:5 5;fill:none;marker-end:url(#g)}</style></defs>
+
+<!-- networks -->
+<rect class="n" x="232" y="8" width="520" height="430" rx="10" style="fill:#eef3f8"/><text class="z" x="250" y="36" style="fill:#27548a">network: backend</text><text class="s" x="396" y="36">no internet</text>
+<rect class="n" x="776" y="8" width="620" height="430" rx="10" style="fill:#edf4ef"/><text class="z" x="794" y="36" style="fill:#1f5c4a">network: data</text><text class="s" x="912" y="36">no internet, no path from the edge</text>
+<rect class="n" x="232" y="490" width="1164" height="262" rx="10" style="fill:#faf4e6"/><text class="z" x="820" y="518" style="fill:#8a5a00">network: monitor</text><text class="s" x="966" y="518">no internet. Screens open on 127.0.0.1 only</text>
+
+<!-- client -->
+<rect class="b" x="4" y="150" width="170" height="130" rx="8"/><text class="t" x="22" y="184">Browser</text><text class="s" x="22" y="210">React page</text><text class="s" x="22" y="232">HttpOnly cookie</text><text class="s" x="22" y="254">calls /api only</text>
+<path class="l" d="M174 215H254"/><text class="s" x="181" y="205">:8080</text>
+
+<rect class="b" x="256" y="100" width="216" height="230" rx="8"/><text class="t" x="274" y="134">Edge</text><text class="s" x="274" y="160">nginx, ModSecurity,</text><text class="s" x="274" y="182">OWASP Core Rule Set</text><text class="s" x="274" y="212">limits by address</text><text class="s" x="274" y="234">security headers</text><text class="s" x="274" y="256">serves the web page</text><text class="s" x="274" y="286">gives every request an id</text>
+<path class="l" d="M472 215H540"/>
+
+<rect class="b" x="542" y="100" width="190" height="230" rx="8"/><text class="t" x="560" y="134">API <tspan style="font-weight:400;font-size:16px">x2</tspan></text><text class="s" x="560" y="160">sign-in, checks,</text><text class="s" x="560" y="182">limits by account</text><text class="s" x="560" y="212">POST /api/generate</text><text class="s" x="560" y="234">GET /api/jobs/{id}</text><text class="s" x="560" y="264">role: app_api</text>
+
+<rect class="b" x="826" y="232" width="250" height="180" rx="8"/><text class="t" x="844" y="266">Postgres</text><text class="s" x="844" y="292">jobs, credits, ledger, audit</text><text class="s" x="844" y="314">row level security</text><text class="s" x="844" y="336">decides who may run a job</text><text class="s" x="844" y="358">and when credits are taken</text><text class="s" x="844" y="388" style="fill:#1f5c4a;font-weight:600">the source of truth</text>
+<rect class="b" x="826" y="62" width="250" height="104" rx="8"/><text class="t" x="844" y="96">Redis + BullMQ</text><text class="s" x="844" y="122">"look at this job"</text><text class="s" x="844" y="144">a lost message is sent again</text>
+<rect class="b" x="1166" y="100" width="206" height="180" rx="8"/><text class="t" x="1184" y="134">Worker <tspan style="font-weight:400;font-size:16px">x2</tspan></text><text class="s" x="1184" y="160">fake video, 30 to 90 s</text><text class="s" x="1184" y="182">3 tries, 30 s lease</text><text class="s" x="1184" y="204">rescues lost jobs</text><text class="s" x="1184" y="226">every 15 s</text><text class="s" x="1184" y="256">role: app_worker</text>
+
+<path class="l" d="M732 290H824"/><circle cx="764" cy="290" r="12" fill="#20201d"/><text x="764" y="295" text-anchor="middle" style="fill:#fff;font-size:14px;font-weight:700">1</text>
+<path class="l" d="M732 130H824"/><circle cx="764" cy="130" r="12" fill="#20201d"/><text x="764" y="135" text-anchor="middle" style="fill:#fff;font-size:14px;font-weight:700">2</text>
+<path class="l" d="M1076 120H1164"/><circle cx="1114" cy="120" r="12" fill="#20201d"/><text x="1114" y="125" text-anchor="middle" style="fill:#fff;font-size:14px;font-weight:700">3</text>
+<path class="l" d="M1240 280V330H1078"/><circle cx="1160" cy="330" r="12" fill="#20201d"/><text x="1160" y="335" text-anchor="middle" style="fill:#fff;font-size:14px;font-weight:700">4</text>
+<rect class="b" x="1166" y="356" width="206" height="62" rx="8"/><text class="t" x="1184" y="382" style="font-size:18px">Private files</text><text class="s" x="1184" y="404">photos, videos</text>
+<path class="l" d="M1310 280V354"/>
+
+<!-- monitoring -->
+<rect class="b" x="256" y="540" width="250" height="184" rx="8"/><text class="t" x="274" y="574">Ops helper</text><text class="s" x="274" y="600">edge log to metrics</text><text class="s" x="274" y="622">opens the released page</text><text class="s" x="274" y="644">every 15 s and checks which</text><text class="s" x="274" y="666">address its JavaScript calls</text><text class="s" x="274" y="696">writes alerts to the log</text>
+<rect class="b" x="606" y="540" width="220" height="184" rx="8"/><text class="t" x="624" y="574">Prometheus</text><text class="s" x="624" y="600">reads every 5 s</text><text class="s" x="624" y="622">16 alert rules,</text><text class="s" x="624" y="644">tested in CI</text>
+<rect class="b" x="926" y="540" width="200" height="80" rx="8"/><text class="t" x="944" y="574">Grafana</text><text class="s" x="944" y="600">one dashboard</text>
+<rect class="b" x="926" y="644" width="200" height="80" rx="8"/><text class="t" x="944" y="678">Alertmanager</text><text class="s" x="944" y="704">groups and sends</text>
+<path class="m" d="M364 330V538"/><text class="s" x="376" y="470">log lines</text>
+<path class="m" d="M606 632H508"/><path class="m" d="M637 538V332"/><path class="m" d="M760 540V462H1390V240H1374"/><text class="s" x="1108" y="482" style="fill:#8a5a00">Prometheus reads API, worker and ops</text>
+<path class="m" d="M926 580H828"/><path class="m" d="M826 684H924"/><path class="m" d="M1026 724V742H380V726"/>
+<text class="s" x="1160" y="574"><tspan style="font-weight:700;fill:#20201d">Read the arrows</tspan></text><path class="l" d="M1160 596H1206"/><text class="s" x="1216" y="601">a request</text><path class="m" d="M1160 624H1206"/><text class="s" x="1216" y="629">monitoring</text><text class="s" x="1160" y="662">1 hold the credits, 2 queue</text><text class="s" x="1160" y="684">3 take the job</text><text class="s" x="1160" y="706">4 charge, or give credits back</text>
+</svg></main>

@@ -1,0 +1,85 @@
+{
+ "target": "before",
+ "base": "http://localhost:8090",
+ "at": "2026-12-29T14:04:31.167Z",
+ "exposed": 12,
+ "works": {
+  "real photo is accepted": true,
+  "Alice opens her own video": true,
+  "Alice reads her own job": true
+ },
+ "results": [
+  {
+   "id": "F-01",
+   "question": "Does a failed video cost credits?",
+   "result": "EXPOSED",
+   "evidence": "Bob had 20 credits, the job failed, Bob has 17"
+  },
+  {
+   "id": "F-02",
+   "question": "Can Bob read Alice's job by its id?",
+   "result": "EXPOSED",
+   "evidence": "GET /api/jobs/2 as Bob: 200 product \"Alice secret launch\", email alice@example.test"
+  },
+  {
+   "id": "F-03",
+   "question": "Can a normal account use admin functions?",
+   "result": "EXPOSED",
+   "evidence": "GET /api/admin/jobs as Bob: 200, 3 jobs of all customers"
+  },
+  {
+   "id": "F-04",
+   "question": "Are prompts, keys or internal addresses in the web page?",
+   "result": "EXPOSED",
+   "evidence": "1 script, 503 characters. Found: PROMPT-CONFIDENTIAL, FAKE-MODEL-KEY, .local:8000, freeRetryLimit"
+  },
+  {
+   "id": "F-05",
+   "question": "Does the API return the secret prompt of a template?",
+   "result": "EXPOSED",
+   "evidence": "One request, no login: 1202 templates with fields id, slug, title, description, cost, prompt"
+  },
+  {
+   "id": "F-06",
+   "question": "Can anyone else open Alice's finished video?",
+   "result": "EXPOSED",
+   "evidence": "/media/1.mp4: no login 200 video/mp4, Bob 200 video/mp4"
+  },
+  {
+   "id": "F-09",
+   "question": "Do errors show how the system is built?",
+   "result": "EXPOSED",
+   "evidence": "{\"error\":\"SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\\n    at JSON.parse (<anonymous>)\\n   "
+  },
+  {
+   "id": "F-10",
+   "question": "Is a web page accepted as a product photo?",
+   "result": "EXPOSED",
+   "evidence": "HTML sent as image/png: 201 {\"id\":1,\"bytes\":38}"
+  },
+  {
+   "id": "F-11",
+   "question": "Can another website make a signed-in browser start a job?",
+   "result": "EXPOSED",
+   "evidence": "POST with Origin evil.example: accepted, credits 17 to 14"
+  },
+  {
+   "id": "F-12",
+   "question": "Can the page be framed, or run foreign scripts?",
+   "result": "EXPOSED",
+   "evidence": "Missing: content-security-policy, x-content-type-options, referrer-policy"
+  },
+  {
+   "id": "F-13",
+   "question": "Can a script read the login cookie?",
+   "result": "EXPOSED",
+   "evidence": "session=...; Path=/"
+  },
+  {
+   "id": "F-08",
+   "question": "Can someone keep guessing one account's password?",
+   "result": "EXPOSED",
+   "evidence": "25 guesses, answers by status: {\"401\":25}"
+  }
+ ]
+}
