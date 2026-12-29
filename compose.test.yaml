@@ -1,0 +1,22 @@
+# Database tests on an empty in-memory database.
+name: studio-test
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment: { POSTGRES_DB: studio, POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password }
+    secrets: [postgres_password]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck: { test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, studio], interval: 1s, retries: 30 }
+  test:
+    image: studio-app:test
+    build: { context: ., dockerfile: app/Dockerfile }
+    command: [sh, -c, "node src/migrate.ts && node --test 'test/integration/*.test.ts'"]
+    environment: { DEMO_DATA: "true", PG_POOL: "30" }
+    secrets: [postgres_password, app_api_password, app_worker_password, demo_password]
+    volumes: ["./app/test:/app/test:ro"]
+    depends_on: { postgres: { condition: service_healthy } }
+secrets:
+  postgres_password:   { file: .secrets/postgres_password }
+  app_api_password:    { file: .secrets/app_api_password }
+  app_worker_password: { file: .secrets/app_worker_password }
+  demo_password:       { file: .secrets/demo_password }
