@@ -1,0 +1,174 @@
+name: studio
+
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp]
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+x-app: &app
+  <<: *hardened
+  image: studio-app:${RELEASE:-dev}
+  build: { context: ., dockerfile: app/Dockerfile }
+  pids_limit: 200
+
+services:
+  edge:
+    <<: *hardened
+    image: studio-edge:${RELEASE:-dev}
+    build: { context: ., dockerfile: edge/Dockerfile }
+    ports: ["127.0.0.1:${PORT:-8080}:8080"]
+    networks: [public, backend]
+    depends_on: { api: { condition: service_healthy }, ops: { condition: service_started } }
+    mem_limit: 512m
+    pids_limit: 200
+
+  api:
+    <<: *app
+    environment: { SERVICE: api, RELEASE: "${RELEASE:-dev}", PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-http://localhost:8080}", PG_POOL: "${API_PG_POOL:-10}" }
+    secrets: [app_api_password, redis_password, challenge_key]
+    volumes: [media:/media]
+    networks: [backend, data, monitor]
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
+    healthcheck:
+      test: [CMD, wget, -qO, /dev/null, "http://127.0.0.1:3000/api/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+    stop_grace_period: 20s
+    deploy: { replicas: 2 }
+    mem_limit: 512m
+
+  worker:
+    <<: *app
+    command: [node, src/worker.ts]
+    environment:
+      SERVICE: worker
+      RELEASE: ${RELEASE:-dev}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-5}
+      GENERATE_MIN_SECONDS: ${GENERATE_MIN_SECONDS:-30}
+      GENERATE_MAX_SECONDS: ${GENERATE_MAX_SECONDS:-90}
+    secrets: [app_worker_password, redis_password]
+    volumes: [media:/media]
+    networks: [data, monitor]
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
+    healthcheck:
+      test: [CMD, wget, -qO, /dev/null, "http://127.0.0.1:9100/metrics"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+    stop_grace_period: 100s  # lets a running video finish
+    deploy: { replicas: 2 }
+    mem_limit: 384m
+
+  redis:
+    <<: *hardened
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    # Config file in memory keeps the password out of the process list.
+    command:
+      - sh
+      - -c
+      - printf 'requirepass %s\nappendonly yes\ndir /data\nmaxmemory 200mb\nmaxmemory-policy noeviction\n' "$$(cat /run/secrets/redis_password)" > /tmp/redis.conf && exec redis-server /tmp/redis.conf
+    user: redis
+    secrets: [redis_password]
+    volumes: [redis:/data]
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$(cat /run/secrets/redis_password)" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+    mem_limit: 256m
+
+  postgres:
+    <<: *hardened
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    user: postgres
+    environment: { POSTGRES_DB: studio, POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password, POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 }
+    secrets: [postgres_password]
+    volumes: [postgres:/var/lib/postgresql/data]
+    tmpfs: [/tmp, "/var/run/postgresql:uid=70,gid=70"]
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U postgres -d studio]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    stop_grace_period: 30s
+    mem_limit: 1g
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: [node, src/migrate.ts]
+    environment: { SERVICE: migrate, DEMO_DATA: "${DEMO_DATA:-false}" }
+    secrets: [postgres_password, app_api_password, app_worker_password, demo_password]
+    networks: [data]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  ops:
+    <<: *app
+    command: [node, src/ops.ts]
+    environment: { SERVICE: ops, RELEASE: "${RELEASE:-dev}" }
+    volumes: ["./reports:/reports:ro"]
+    networks: { backend: { ipv4_address: 172.30.20.250 }, monitor: }
+    mem_limit: 256m
+
+  prometheus:
+    <<: *hardened
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    labels: { config: "${MONITORING_CONFIG:-}" }  # restart when the config changes
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=15d]
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro", "prometheus:/prometheus"]
+    ports: ["127.0.0.1:9090:9090"]
+    networks: [monitor, admin]
+    mem_limit: 512m
+
+  alertmanager:
+    <<: *hardened
+    image: prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
+    labels: { config: "${MONITORING_CONFIG:-}" }  # restart when the config changes
+    command: [--config.file=/etc/alertmanager/alertmanager.yml, --storage.path=/tmp/alertmanager, --cluster.listen-address=]
+    volumes: ["./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"]
+    ports: ["127.0.0.1:9093:9093"]
+    networks: [monitor, admin]
+    mem_limit: 128m
+
+  grafana:
+    <<: *hardened
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/studio.json
+    secrets: [grafana_password]
+    volumes: ["./monitoring/grafana:/etc/grafana/provisioning:ro", "grafana:/var/lib/grafana"]
+    ports: ["127.0.0.1:3000:3000"]
+    networks: [monitor, admin]
+    mem_limit: 512m
+
+# internal: no route in from the host or out to the internet.
+networks:
+  public:  { ipam: { config: [{ subnet: 172.30.10.0/24 }] } }
+  backend: { internal: true, ipam: { config: [{ subnet: 172.30.20.0/24 }] } }
+  data:    { internal: true }
+  monitor: { internal: true }
+  admin:
+
+volumes: { postgres: , redis: , media: , prometheus: , grafana: }
+
+# Created by scripts/setup.sh.
+secrets:
+  postgres_password:   { file: .secrets/postgres_password }
+  app_api_password:    { file: .secrets/app_api_password }
+  app_worker_password: { file: .secrets/app_worker_password }
+  redis_password:      { file: .secrets/redis_password }
+  challenge_key:       { file: .secrets/challenge_key }
+  grafana_password:    { file: .secrets/grafana_password }
+  demo_password:       { file: .secrets/demo_password }
